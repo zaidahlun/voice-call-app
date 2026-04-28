@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="WebRTC peer-to-peer voice call app." />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VoiceCall" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <title>Voice Call — WebRTC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background dekoratif -->
+  <div class="bg-shapes" aria-hidden="true">
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+    <div class="bg-shape bg-shape-3"></div>
+  </div>
+
+  <!-- Status koneksi signaling (B) -->
+  <div class="signal-status" id="signalStatus">
+    <span class="dot"></span>
+    <span class="label">Menghubungkan...</span>
+  </div>
+
+  <main class="app">
+
+    <!-- ================= LOGIN SCREEN (C) ================= -->
+    <section class="card screen" id="screenLogin">
+      <div class="logo">📞</div>
+      <h1>Voice Call</h1>
+      <p class="muted">Masukkan ID untuk login. Kosongkan untuk auto-generate.</p>
+
+      <input type="text" id="inputUsername" class="input" placeholder="username (opsional)" maxlength="20" />
+      <button class="btn btn-primary" id="btnLogin" disabled>Login</button>
+    </section>
+
+    <!-- ================= IDLE / DASHBOARD (D) ================= -->
+    <section class="card screen hidden" id="screenIdle">
+      <div class="my-id">
+        <span class="muted small">ID Anda</span>
+        <div class="id-pill" id="myIdLabel">—</div>
+      </div>
+
+      <h2>Mulai panggilan</h2>
+      <p class="muted">Pilih user online atau ketik ID manual.</p>
+
+      <div class="users-online">
+        <div class="users-online-head">
+          <span>User online</span>
+          <span class="badge" id="userCount">0</span>
+        </div>
+        <ul class="users-list" id="usersList">
+          <li class="empty">Belum ada user lain</li>
+        </ul>
+      </div>
+
+      <div class="call-form">
+        <input type="text" id="inputTarget" class="input" placeholder="ID target (contoh: user-abc12)" />
+        <button class="btn btn-primary" id="btnCall">📞 Call</button>
+      </div>
+    </section>
+
+    <!-- ================= CALLING / OUTGOING (E-J) ================= -->
+    <section class="card screen hidden" id="screenCalling">
+      <div class="ring-pulse">
+        <div class="avatar-big">📞</div>
+      </div>
+      <h2>Memanggil...</h2>
+      <p class="muted big" id="callingTarget">—</p>
+      <p class="status-text" id="callingStatus">Menunggu jawaban...</p>
+      <button class="btn btn-danger" id="btnCancel">Batalkan</button>
+    </section>
+
+    <!-- ================= INCOMING CALL (K-L) ================= -->
+    <section class="card screen hidden" id="screenIncoming">
+      <div class="ring-pulse incoming">
+        <div class="avatar-big">📲</div>
+      </div>
+      <h2>Panggilan masuk</h2>
+      <p class="muted big" id="incomingFrom">—</p>
+      <div class="actions-row">
+        <button class="btn btn-danger" id="btnReject">✕ Tolak</button>
+        <button class="btn btn-success" id="btnAccept">✓ Terima</button>
+      </div>
+    </section>
+
+    <!-- ================= IN-CALL (W) ================= -->
+    <section class="card screen hidden" id="screenInCall">
+      <div class="avatar-call">🎧</div>
+      <h2>Panggilan aktif</h2>
+      <p class="muted big" id="inCallWith">—</p>
+
+      <div class="timer" id="callTimer">00:00</div>
+
+      <div class="conn-info">
+        <span>ICE: <strong id="iceState">new</strong></span>
+        <span>Conn: <strong id="connState">new</strong></span>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-secondary" id="btnMute">🎙 Mute</button>
+        <button class="btn btn-danger" id="btnEnd">📵 End Call</button>
+      </div>
+
+      <audio id="remoteAudio" autoplay playsinline></audio>
+    </section>
+
+    <!-- ================= TOAST ================= -->
+    <div id="toast" class="toast hidden"></div>
+
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    /* Register service worker untuk PWA */
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((err) =>
+          console.warn('SW register gagal:', err)
+        );
+      });
+    }
+  </script>
+</body>
+</html>

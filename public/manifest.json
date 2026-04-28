@@ -1,0 +1,19 @@
+{
+  "name": "Voice Call WebRTC",
+  "short_name": "VoiceCall",
+  "description": "Aplikasi voice call peer-to-peer berbasis WebRTC.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5fe",
+  "theme_color": "#2563eb",
+  "categories": ["communication", "social"],
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
